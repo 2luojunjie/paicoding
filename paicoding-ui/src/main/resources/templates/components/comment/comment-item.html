@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+  <!-- 一级评论及其回复 -->
+  <div th:fragment="comment_item(comment, pos)" class="comment-list-wrap">
+    <div class="comment-item-wrap" th:id="${pos == 'bottom' ? 'comment-' + comment.commentId : pos + '-comment-' + comment.commentId}">
+      <div class="comment-item-top">
+        <a th:href="${'/user/' + comment.userId}" target="_blank">
+          <img th:src="${comment.userPhoto}" class="comment-item-img" />
+        </a>
+        <div class="common-item-content">
+          <div class="common-item-content-head">
+            <span>
+              <a
+                th:text="${comment.userName} + ${comment.userId == (article != null ? article.author: null)  ? '（作者）': ''}"
+                th:href="${'/user/' + comment.userId}"
+                target="_blank"
+                class="comment-name"
+              >
+                作者
+              </a>
+            </span>
+            <span
+              th:text="${T(com.github.paicoding.forum.core.util.DateUtil).time2day(comment.commentTime)}"
+            >
+              时间
+            </span>
+          </div>
+
+          <!--   显示原文引用  -->
+          <div class="quote-text" th:if="${comment.highlight != null && !#strings.isEmpty(comment.highlight.selectedText) && pos != 'side'}"
+               th:text="'引用原文：' + ${comment.highlight.selectedText}">
+          </div>
+
+          <div
+            class="common-item-content-value comment-content-markdown"
+            th:attr="data-comment-id=${comment.commentId}"
+            th:text="${comment.commentContent}"
+          >
+            内容
+          </div>
+          <div>
+            <div
+              th:replace="components/comment/comment-action :: comment_action(${comment})"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 展开回复按钮 (懒加载模式) -->
+    <div class="expand-replies-wrap" th:if="${comment.commentCount != null && comment.commentCount > 0}"
+         th:attr="data-top-comment-id=${comment.commentId}, data-comment-count=${comment.commentCount}">
+      <div class="expand-replies-btn c-color-main"
+           th:data-top-comment-id="${comment.commentId}"
+           th:data-page-num="1"
+           onclick="toggleSubComments(this)">
+        <svg class="expand-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="expand-text" th:text="'展开 ' + ${comment.commentCount} + ' 条回复'"></span>
+      </div>
+      <div class="sub-comments-container" style="display: none;">
+        <div class="loading-indicator" style="display: none; padding: 12px; text-align: center; color: #86909c;">
+          <span>加载中...</span>
+        </div>
+      </div>
+      <div class="load-more-sub-comments" style="display: none;">
+        <a href="javascript:void(0)" class="c-color-main"
+           th:attr="data-top-comment-id=${comment.commentId}"
+           onclick="loadMoreSubComments(this)">展开更多回复</a>
+      </div>
+    </div>
+  </div>
+</html>
